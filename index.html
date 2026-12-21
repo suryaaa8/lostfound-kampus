@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lost & Found Kampus</title>
+<style>
+:root{--ink:#17233B;--bg:#EEF1F5;--tag:#FFC83D;--lost:#C8372D;--found:#1E7F5C;--line:#C9D1DC}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 "Trebuchet MS",Verdana,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;margin-right:auto}header h1 span{background:var(--tag);color:var(--ink);padding:0 8px;border-radius:3px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:inherit;border:0;background:var(--tag);color:var(--ink);padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold}
+nav button{background:transparent;color:#fff;border:1px solid #fff5}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2E6FE0;outline-offset:2px}
+main{max-width:860px;margin:24px auto;padding:0 16px}.panel{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px}
+label{display:block;margin-top:12px;font-weight:bold}input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:4px;font:inherit;margin-top:4px}
+.msg{margin-top:12px;font-weight:bold}.err{color:var(--lost)}.ok{color:var(--found)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.bar input{flex:2 1 200px}.bar select{flex:1 1 130px}
+.item-card{background:#fff;border:1px solid var(--line);border-left:8px solid var(--lost);border-radius:4px;padding:12px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.item-card.ditemukan{border-left-color:var(--found)}.item-card div{flex:1}.item-card small{color:#51607A}
+.badge{font-size:14px;font-weight:bold;color:#fff;background:var(--lost);padding:1px 8px;border-radius:3px}.badge.ditemukan{background:var(--found)}
+.badge.selesai{background:#51607A}.hidden{display:none}
+</style></head><body>
+<header><h1>Lost <span>&</span> Found Kampus</h1>
+<nav><button id="nav-home">Beranda</button><button id="nav-report">Lapor barang</button>
+<button id="nav-login">Masuk</button><button id="nav-register">Daftar</button><button id="nav-mine" class="hidden">Laporan saya</button><button id="nav-profile" class="hidden">Profil</button><button id="nav-logout" class="hidden">Keluar</button></nav></header>
+<main>
+<section id="view-home"><div class="panel" id="task-banner" style="margin-bottom:16px"><b>Untuk responden:</b> coba tugas berikut, lalu isi kuesioner. (1) Daftar akun, (2) Masuk, (3) Lapor barang, (4) Cari barang, (5) Kirim klaim pada laporan orang lain. <a id="sus-link" href="#" target="_blank" class="hidden">Isi kuesioner SUS</a></div><div class="bar"><input id="search-q" placeholder="Cari barang, lokasi, atau deskripsi">
+<select id="filter-type"><option value="">Semua jenis</option><option value="hilang">Hilang</option><option value="ditemukan">Ditemukan</option></select>
+<select id="filter-category"><option value="">Semua kategori</option><option>Dompet & Kartu</option><option>Elektronik</option><option>Kunci</option><option>Tas & Pakaian</option><option>Lainnya</option></select>
+<button id="search-btn">Cari</button></div><div id="items-list"></div></section>
+
+<section id="view-register" class="panel hidden"><h2>Buat akun</h2>
+<label>Nama<input id="reg-name"></label><label>Email<input id="reg-email"></label>
+<label>Kata sandi<input id="reg-password" type="password"></label><br><button id="reg-submit">Daftar</button><div id="reg-msg" class="msg"></div></section>
+
+<section id="view-login" class="panel hidden"><h2>Masuk</h2>
+<label>Email<input id="login-email"></label><label>Kata sandi<input id="login-password" type="password"></label>
+<br><button id="login-submit">Masuk</button><div id="login-msg" class="msg"></div></section>
+
+<section id="view-report" class="panel hidden"><h2 id="rep-heading">Lapor barang</h2>
+<label>Jenis laporan<select id="rep-type"><option value="hilang">Saya kehilangan barang</option><option value="ditemukan">Saya menemukan barang</option></select></label>
+<label>Nama barang<input id="rep-title"></label>
+<label>Kategori<select id="rep-category"><option value="">Pilih kategori</option><option>Dompet & Kartu</option><option>Elektronik</option><option>Kunci</option><option>Tas & Pakaian</option><option>Lainnya</option></select></label>
+<label>Lokasi<input id="rep-location"></label><label>Tanggal<input id="rep-date" type="date"></label>
+<label>Deskripsi<textarea id="rep-desc" rows="3"></textarea></label><br><button id="rep-submit">Kirim laporan</button><div id="rep-msg" class="msg"></div></section>
+
+<section id="view-mine" class="panel hidden"><h2>Laporan saya</h2><div id="mine-list"></div></section>
+<section id="view-profile" class="panel hidden"><h2>Profil</h2><label>Nama<input id="prof-name"></label><br><button id="prof-save">Simpan nama</button><div id="prof-msg" class="msg"></div>
+<h3 style="margin-top:24px">Ganti kata sandi</h3><label>Kata sandi lama<input id="pw-old" type="password"></label><label>Kata sandi baru<input id="pw-new" type="password"></label>
+<br><button id="pw-save">Ubah kata sandi</button><div id="pw-msg" class="msg"></div></section>
+<section id="view-detail" class="panel hidden"><div id="detail-body"></div>
+<div id="claim-box"><label>Pesan untuk pelapor<textarea id="claim-message" rows="3" placeholder="Jelaskan ciri barang untuk membuktikan kepemilikan"></textarea></label>
+<br><button id="claim-submit">Kirim klaim</button></div><button id="resolve-btn" class="hidden">Tandai selesai</button> <button id="edit-btn" class="hidden">Ubah laporan</button> <button id="delete-btn" class="hidden" style="background:#C8372D;color:#fff">Hapus laporan</button> <button id="delete-btn" class="hidden" style="background:#C8372D;color:#fff">Hapus laporan</button>
+<div id="detail-msg" class="msg"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let token=localStorage.getItem('token'),current=null,editingId=null;
+const views=['home','register','login','report','detail','mine','profile'];
+function show(v){views.forEach(x=>$('view-'+x).classList.toggle('hidden',x!==v));
+  $('nav-login').classList.toggle('hidden',!!token);$('nav-register').classList.toggle('hidden',!!token);$('nav-logout').classList.toggle('hidden',!token);$('nav-mine').classList.toggle('hidden',!token);$('nav-profile').classList.toggle('hidden',!token)}
+async function api(p,m='GET',b){const r=await fetch('/api'+p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+(token||'')},body:b?JSON.stringify(b):undefined});
+  return{ok:r.ok,data:await r.json()}}
+function say(id,res,okText){const e=$(id);e.className='msg '+(res.ok?'ok':'err');e.textContent=res.ok?okText:res.data.error}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function loadItems(){const qs=new URLSearchParams({q:$('search-q').value,type:$('filter-type').value,category:$('filter-category').value});
+  const {data}=await api('/items?'+qs);
+  $('items-list').innerHTML=data.length?data.map(i=>`<div class="item-card ${i.type}" id="item-${i.id}"><div><strong>${esc(i.title)}</strong><br>
+  <small>${esc(i.category)} di ${esc(i.location)}, ${esc(i.date)}</small></div><span class="badge ${i.status==='selesai'?'selesai':i.type}">${i.status==='selesai'?'Selesai':i.type==='hilang'?'Hilang':'Ditemukan'}</span>
+  <button class="btn-detail" onclick="openItem(${i.id})">Lihat detail</button></div>`).join(''):'<p id="empty-msg">Belum ada laporan yang cocok. Coba kata kunci lain atau buat laporan baru.</p>'}
+async function openItem(id,keep){const {data:i}=await api('/items/'+id);current=i;if(!keep)$('detail-msg').textContent='';
+  $('detail-body').innerHTML=`<h2 id="detail-title">${esc(i.title)}</h2><p id="detail-info">${i.type==='hilang'?'Hilang':'Ditemukan'} - ${esc(i.category)} - ${esc(i.location)} - ${esc(i.date)}<br>Dilaporkan oleh ${esc(i.ownerName)}. Status: <b id="detail-status">${i.status}</b></p><p>${esc(i.description)}</p>`+
+  (i.claims?`<h3>Klaim masuk</h3>${i.claims.length?i.claims.map(c=>`<p class="claim-row"><b>${esc(c.from)}</b>: ${esc(c.message)}</p>`).join(''):'<p>Belum ada klaim.</p>'}`:'');
+  $('resolve-btn').classList.toggle('hidden',!i.claims);$('delete-btn').classList.toggle('hidden',!i.claims);$('edit-btn').classList.toggle('hidden',!i.claims);$('delete-btn').classList.toggle('hidden',!i.claims);$('claim-box').classList.toggle('hidden',!!i.claims);show('detail')}
+$('nav-home').onclick=()=>{show('home');loadItems()};$('nav-report').onclick=()=>{editingId=null;$('rep-heading').textContent='Lapor barang';['title','location','date','desc'].forEach(k=>$('rep-'+k).value='');$('rep-category').value='';$('rep-msg').textContent='';show('report')};
+$('nav-login').onclick=()=>show('login');$('nav-register').onclick=()=>show('register');
+$('nav-logout').onclick=async()=>{await api('/logout','POST');token=null;localStorage.removeItem('token');localStorage.removeItem('name');show('home');loadItems()};
+$('search-btn').onclick=loadItems;
+$('reg-submit').onclick=async()=>say('reg-msg',await api('/register','POST',{name:$('reg-name').value,email:$('reg-email').value,password:$('reg-password').value}),'Akun berhasil dibuat. Silakan masuk.');
+$('login-submit').onclick=async()=>{const r=await api('/login','POST',{email:$('login-email').value,password:$('login-password').value});
+  say('login-msg',r,'Berhasil masuk');if(r.ok){token=r.data.token;localStorage.setItem('token',token);localStorage.setItem('name',r.data.name);setTimeout(()=>{show('home');loadItems()},600)}};
+$('rep-submit').onclick=async()=>{const r=await api(editingId?'/items/'+editingId:'/items',editingId?'PUT':'POST',{type:$('rep-type').value,title:$('rep-title').value,category:$('rep-category').value,location:$('rep-location').value,date:$('rep-date').value,description:$('rep-desc').value});
+  say('rep-msg',r,editingId?'Laporan berhasil diperbarui':'Laporan berhasil dikirim')};
+$('claim-submit').onclick=async()=>say('detail-msg',await api('/items/'+current.id+'/claim','POST',{message:$('claim-message').value}),'Klaim terkirim ke pelapor');
+$('resolve-btn').onclick=async()=>{const r=await api('/items/'+current.id+'/resolve','PATCH');say('detail-msg',r,'Laporan ditandai selesai');if(r.ok)openItem(current.id,true)};
+$('delete-btn').onclick=async()=>{const r=await api('/items/'+current.id,'DELETE');say('detail-msg',r,'Laporan dihapus');if(r.ok)setTimeout(()=>{show('home');loadItems()},600)};
+$('nav-mine').onclick=async()=>{const {data}=await api('/my/items');
+  $('mine-list').innerHTML=data.length?data.map(i=>`<div class="item-card ${i.type}" id="mine-${i.id}"><div><strong>${esc(i.title)}</strong><br><small>${esc(i.status)} - ${i.claimCount} klaim masuk</small></div><button class="btn-detail" onclick="openItem(${i.id})">Lihat detail</button></div>`).join(''):'<p id="mine-empty">Anda belum membuat laporan.</p>';show('mine')};
+$('nav-profile').onclick=()=>{$('prof-name').value=localStorage.getItem('name')||'';$('prof-msg').textContent='';$('pw-msg').textContent='';show('profile')};
+$('prof-save').onclick=async()=>{const r=await api('/profile','PUT',{name:$('prof-name').value});say('prof-msg',r,'Profil berhasil diperbarui');if(r.ok)localStorage.setItem('name',r.data.name)};
+$('pw-save').onclick=async()=>say('pw-msg',await api('/password','PUT',{oldPassword:$('pw-old').value,newPassword:$('pw-new').value}),'Kata sandi berhasil diubah');
+$('edit-btn').onclick=()=>{editingId=current.id;$('rep-heading').textContent='Ubah laporan';['type','title','category','location','date'].forEach(k=>$('rep-'+k).value=current[k]);$('rep-desc').value=current.description;$('rep-msg').textContent='';show('report')};
+const SUS_URL='';if(SUS_URL){$('sus-link').href=SUS_URL;$('sus-link').classList.remove('hidden')}
+show('home');loadItems();
+</script></body></html>

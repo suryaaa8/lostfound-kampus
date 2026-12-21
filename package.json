@@ -1,0 +1,1 @@
+{"name":"lostfound-kampus","version":"1.0.0","scripts":{"start":"node server.js","test-mode":"ALLOW_RESET=1 node server.js"},"dependencies":{"express":"^4.19.2"}}
